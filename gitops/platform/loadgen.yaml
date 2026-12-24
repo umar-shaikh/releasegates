@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  namespace: releasegates
+  labels:
+    app: loadgen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loadgen
+  template:
+    metadata:
+      labels:
+        app: loadgen
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+      - name: loadgen
+        image: curlimages/curl:8.12.1
+        imagePullPolicy: IfNotPresent
+        command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            curl -sS -o /dev/null -H 'Host: orders.releasegates.local' http://istio-ingressgateway.istio-system.svc.cluster.local/api/orders || true
+            curl -sS -o /dev/null -H 'Host: catalog.releasegates.local' http://istio-ingressgateway.istio-system.svc.cluster.local/api/catalog || true
+            sleep 0.05
+          done
+        resources:
+          requests:
+            cpu: 5m
+            memory: 16Mi
+          limits:
+            cpu: 50m
+            memory: 64Mi

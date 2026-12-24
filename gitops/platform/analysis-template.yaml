@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: releasegates-slo
+  namespace: releasegates
+spec:
+  args:
+  - name: service
+  metrics:
+  - name: error-rate
+    interval: 10s
+    count: 3
+    successCondition: result[0] <= 0.05
+    failureCondition: result[0] > 0.05
+    failureLimit: 1
+    provider:
+      prometheus:
+        address: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+        query: |
+          (
+            sum(rate(http_requests_total{service="{{args.service}}",status=~"5.."}[1m])) or vector(0)
+          )
+          /
+          clamp_min(
+            sum(rate(http_requests_total{service="{{args.service}}"}[1m])) or vector(0),
+            0.001
+          )
+  - name: p95-latency
+    interval: 10s
+    count: 3
+    successCondition: result[0] <= 0.5
+    failureCondition: result[0] > 0.5
+    failureLimit: 1
+    provider:
+      prometheus:
+        address: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+        query: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_request_duration_seconds_bucket{service="{{args.service}}"}[1m])) by (le)
+          ) or vector(0)

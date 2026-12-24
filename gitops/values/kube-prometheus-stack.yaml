@@ -1,0 +1,57 @@
+alertmanager:
+  alertmanagerSpec:
+    nodeSelector:
+      releasegates.io/platform: "true"
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
+grafana:
+  nodeSelector:
+    releasegates.io/platform: "true"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+kube-state-metrics:
+  nodeSelector:
+    releasegates.io/platform: "true"
+prometheus:
+  prometheusSpec:
+    nodeSelector:
+      releasegates.io/platform: "true"
+    retention: 2h
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 768Mi
+    additionalScrapeConfigs:
+    - job_name: istio-envoy
+      metrics_path: /stats/prometheus
+      kubernetes_sd_configs:
+      - role: pod
+      relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_container_name]
+        action: keep
+        regex: istio-proxy
+      - source_labels: [__meta_kubernetes_pod_container_port_number]
+        action: keep
+        regex: "15090"
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        target_label: app
+prometheusOperator:
+  nodeSelector:
+    releasegates.io/platform: "true"

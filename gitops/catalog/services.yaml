@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+  namespace: releasegates
+  labels:
+    app: catalog
+    monitoring: "true"
+spec:
+  selector:
+    app: catalog
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-stable
+  namespace: releasegates
+  labels:
+    app: catalog
+spec:
+  selector:
+    app: catalog
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-canary
+  namespace: releasegates
+  labels:
+    app: catalog
+spec:
+  selector:
+    app: catalog
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http

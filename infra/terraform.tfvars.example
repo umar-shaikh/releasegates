@@ -1,0 +1,14 @@
+# Copy to terraform.tfvars (git-ignored) or set TF_VAR_* environment variables.
+location                = "centralindia"
+resource_group_name     = "rg-releasegates-demo"
+node_resource_group_name = "rg-releasegates-demo-nodes"
+aks_cluster_name        = "aks-releasegates-demo"
+aks_dns_prefix          = "releasegates-demo"
+node_count              = 2
+node_vm_size            = "Standard_D2as_v5"
+os_disk_size_gb         = 32
+
+# Required only if you want the email budget alert.
+budget_contact_email = "you@example.com"
+# Amount is in the subscription billing currency; budgets are alerts, not hard caps.
+budget_amount = 5

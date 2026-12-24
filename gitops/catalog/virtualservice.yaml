@@ -1,0 +1,21 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: catalog-vs
+  namespace: releasegates
+spec:
+  gateways:
+  - releasegates-gateway
+  - mesh
+  hosts:
+  - catalog.releasegates.local
+  - catalog.releasegates.svc.cluster.local
+  http:
+  - name: primary
+    route:
+    - destination:
+        host: catalog-stable.releasegates.svc.cluster.local
+      weight: 100
+    - destination:
+        host: catalog-canary.releasegates.svc.cluster.local
+      weight: 0

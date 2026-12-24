@@ -1,0 +1,21 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: orders-vs
+  namespace: releasegates
+spec:
+  gateways:
+  - releasegates-gateway
+  - mesh
+  hosts:
+  - orders.releasegates.local
+  - orders.releasegates.svc.cluster.local
+  http:
+  - name: primary
+    route:
+    - destination:
+        host: orders-stable.releasegates.svc.cluster.local
+      weight: 100
+    - destination:
+        host: orders-canary.releasegates.svc.cluster.local
+      weight: 0

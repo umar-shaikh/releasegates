@@ -1,0 +1,22 @@
+controller:
+  replicas: 1
+  nodeSelector:
+    releasegates.io/platform: "true"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+dashboard:
+  enabled: true
+  nodeSelector:
+    releasegates.io/platform: "true"
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi

@@ -1,0 +1,14 @@
+replicaCount: 1
+autoscaling:
+  enabled: false
+nodeSelector:
+  releasegates.io/platform: "true"
+service:
+  type: ClusterIP
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi

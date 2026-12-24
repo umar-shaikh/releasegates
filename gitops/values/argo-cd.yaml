@@ -1,0 +1,14 @@
+global:
+  nodeSelector:
+    kubernetes.io/os: linux
+    releasegates.io/platform: "true"
+configs:
+  params:
+    server.insecure: "true"
+dex:
+  enabled: false
+notifications:
+  enabled: false
+server:
+  service:
+    type: ClusterIP

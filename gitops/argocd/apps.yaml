@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: catalog
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/umar-shaikh/releasegates.git
+    targetRevision: main
+    path: gitops/catalog
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: releasegates
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: orders
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/umar-shaikh/releasegates.git
+    targetRevision: main
+    path: gitops/orders
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: releasegates
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true

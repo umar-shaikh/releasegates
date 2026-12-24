@@ -1,0 +1,23 @@
+auth:
+  strategy: anonymous
+deployment:
+  node_selector:
+    releasegates.io/platform: "true"
+  replicas: 1
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+external_services:
+  grafana:
+    enabled: true
+    in_cluster_url: http://kube-prometheus-stack-grafana.observability.svc.cluster.local
+    url: http://localhost:3000
+  istio:
+    enabled: true
+  prometheus:
+    enabled: true
+    url: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090

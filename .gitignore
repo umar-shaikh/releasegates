@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Terraform
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/*.tfvars
+infra/tfplan
+infra/crash.log
+infra/.terraform.tfstate.lock.info
+
+# Local runtime state
+.artifacts/
+artifacts/*
+!artifacts/.gitkeep
+.local/
+local/.kind/
+*.log
+
+# Kubernetes / Helm / Istio local downloads
+bin/
+.tools/
+*.kubeconfig
+
+# Editors
+.idea/
+.vscode/
+*.swp
+.DS_Store
