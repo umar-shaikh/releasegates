@@ -43,7 +43,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (destination_canonical_service) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\",response_code=~\"5..\"}[1m])) / clamp_min(sum by (destination_canonical_service) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\"}[1m])), 0.001)",
+              "expr": "(sum by (destination_canonical_service) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\",response_code=~\"5..\"}[1m])) or 0 * sum by (destination_canonical_service) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\"}[1m]))) / clamp_min(sum by (destination_canonical_service) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\"}[1m])), 0.001)",
               "legendFormat": "{{destination_canonical_service}}",
               "refId": "A"
             }
@@ -81,7 +81,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (destination_service_name) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\"}[5m]))",
+              "expr": "sum by (destination_service_name) (rate(istio_requests_total{reporter=\"source\",destination_workload_namespace=\"releasegates\"}[5m]))",
               "legendFormat": "{{destination_service_name}}",
               "refId": "A"
             }
