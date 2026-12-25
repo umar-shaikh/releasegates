@@ -44,12 +44,24 @@ The `catalog` and `orders` Rollouts each use:
 - `replicas: 2`
 - canary weights `20 -> 50 -> 100`
 - 45 second pauses at 20% and 50%
-- `releasegates-slo` analysis: abort when 5xx ratio exceeds 5% or p95 latency exceeds 500 ms
+- `releasegates-slo` analysis: abort when 5xx ratio exceeds 5%, traffic drops to zero, or p95 latency exceeds 500 ms
 - `PodDisruptionBudget` `minAvailable: 1`
 - pod security context with non-root, read-only root filesystem, dropped capabilities
 - soft hostname topology spreading
 
 Images are tagged `v1` and `v2`. `v1` is healthy. `v2` is intentionally built with `DEFAULT_FAULT_RATE=1.0` so every canary release fails reliably for the rollback demo.
+
+## Live Azure screenshots
+
+These screenshots were captured from an ephemeral Azure AKS session of this repo (healthy `orders:v1` and `catalog:v1` rollout).
+
+| Argo CD applications | Grafana SLO dashboard |
+| --- | --- |
+| ![Argo CD applications](docs/images/argocd-applications.png) | ![Grafana SLO dashboard](docs/images/grafana-slo.png) |
+
+![Kiali versioned app graph](docs/images/kiali-topology.png)
+
+The Grafana panels come from Istio destination telemetry, so the same metrics drive the dashboard and the Rollout analysis. The Kiali graph shows ingress to `orders` and `catalog` with 100% success and 0% errors during the healthy baseline.
 
 ## Optional local lab
 
