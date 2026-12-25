@@ -46,7 +46,7 @@ The AnalysisTemplate filters application metrics by the `service` label rather t
 
 - One workload resource group: `rg-releasegates-demo`.
 - One deterministic AKS node resource group: `rg-releasegates-demo-nodes`.
-- AKS Free tier, exactly two `Standard_D2as_v4` nodes in `eastus`, 32 GB managed OS disks, no autoscaling.
+- AKS Free tier, exactly two `Standard_D2as_v4` nodes in `eastus`, 64 GB managed OS disks, no autoscaling.
 - Azure CNI overlay with small pod/service CIDRs.
 - No ACR, no public ingress, no Log Analytics/Container Insights.
 - Terraform state is local and git-ignored; `.terraform.lock.hcl` is tracked.

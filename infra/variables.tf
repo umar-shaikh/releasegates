@@ -54,11 +54,11 @@ variable "node_vm_size" {
 variable "os_disk_size_gb" {
   description = "Small managed OS disk per node."
   type        = number
-  default     = 32
+  default     = 64
 
   validation {
-    condition     = var.os_disk_size_gb >= 30 && var.os_disk_size_gb <= 64
-    error_message = "Keep the ephemeral demo node OS disk between 30 and 64 GB."
+    condition     = var.os_disk_size_gb >= 32 && var.os_disk_size_gb <= 128
+    error_message = "Keep the ephemeral demo node OS disk between 32 and 128 GB."
   }
 }
 
