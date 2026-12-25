@@ -5,4 +5,3 @@ resources:
 - services.yaml
 - virtualservice.yaml
 - pdb.yaml
-- servicemonitor.yaml

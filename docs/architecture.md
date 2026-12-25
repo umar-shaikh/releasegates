@@ -32,10 +32,10 @@ Each Rollout has:
 
 - `20% -> pause 45s -> 50% -> pause 45s -> 100%`
 - a shared `AnalysisTemplate` using the self-hosted Prometheus
-- two analysis metrics: 5xx error ratio and p95 latency
+- three analysis metrics: 5xx error ratio, non-zero traffic, and p95 latency
 - automatic abort on analysis failure
 
-The AnalysisTemplate filters application metrics by the `service` label rather than rollout hash labels, so it measures both stable and canary traffic during the rollout.
+The AnalysisTemplate queries Istio destination telemetry (`istio_requests_total` and `istio_request_duration_milliseconds_bucket`) filtered by `destination_canonical_service`, so it measures both stable and canary traffic without exposing plaintext application ports through strict mTLS.
 
 ## Platform placement and node drain
 

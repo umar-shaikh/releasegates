@@ -18,11 +18,11 @@ spec:
         address: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
         query: |
           (
-            sum(rate(http_requests_total{service="{{args.service}}",status=~"5.."}[1m])) or vector(0)
+            sum(rate(istio_requests_total{destination_canonical_service="{{args.service}}",destination_workload_namespace="releasegates",reporter="destination",response_code=~"5.."}[1m])) or vector(0)
           )
           /
           clamp_min(
-            sum(rate(http_requests_total{service="{{args.service}}"}[1m])) or vector(0),
+            sum(rate(istio_requests_total{destination_canonical_service="{{args.service}}",destination_workload_namespace="releasegates",reporter="destination"}[1m])) or vector(0),
             0.001
           )
   - name: traffic
@@ -35,7 +35,7 @@ spec:
       prometheus:
         address: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
         query: |
-          sum(rate(http_requests_total{service="{{args.service}}"}[1m])) or vector(0)
+          sum(rate(istio_requests_total{destination_canonical_service="{{args.service}}",destination_workload_namespace="releasegates",reporter="destination"}[1m])) or vector(0)
   - name: p95-latency
     interval: 10s
     count: 3
@@ -46,7 +46,9 @@ spec:
       prometheus:
         address: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
         query: |
-          histogram_quantile(
-            0.95,
-            sum(rate(http_request_duration_seconds_bucket{service="{{args.service}}"}[1m])) by (le)
+          (
+            histogram_quantile(
+              0.95,
+              sum(rate(istio_request_duration_milliseconds_bucket{destination_canonical_service="{{args.service}}",destination_workload_namespace="releasegates",reporter="destination"}[1m])) by (le)
+            ) / 1000
           ) or vector(0)

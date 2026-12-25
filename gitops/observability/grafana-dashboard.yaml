@@ -24,8 +24,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (service) (rate(http_requests_total[1m]))",
-              "legendFormat": "{{service}}",
+              "expr": "sum by (destination_canonical_service) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\"}[1m]))",
+              "legendFormat": "{{destination_canonical_service}}",
               "refId": "A"
             }
           ],
@@ -43,8 +43,8 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (service) (rate(http_requests_total{status=~\"5..\"}[1m])) / clamp_min(sum by (service) (rate(http_requests_total[1m])), 0.001)",
-              "legendFormat": "{{service}}",
+              "expr": "sum by (destination_canonical_service) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\",response_code=~\"5..\"}[1m])) / clamp_min(sum by (destination_canonical_service) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\"}[1m])), 0.001)",
+              "legendFormat": "{{destination_canonical_service}}",
               "refId": "A"
             }
           ],
@@ -62,8 +62,8 @@ data:
           },
           "targets": [
             {
-              "expr": "histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[1m])))",
-              "legendFormat": "{{service}}",
+              "expr": "histogram_quantile(0.95, sum by (le, destination_canonical_service) (rate(istio_request_duration_milliseconds_bucket{reporter=\"destination\",destination_workload_namespace=\"releasegates\"}[1m]))) / 1000",
+              "legendFormat": "{{destination_canonical_service}}",
               "refId": "A"
             }
           ],
@@ -81,12 +81,12 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (version) (rate(http_requests_total[5m]))",
-              "legendFormat": "{{version}}",
+              "expr": "sum by (destination_service_name) (rate(istio_requests_total{reporter=\"destination\",destination_workload_namespace=\"releasegates\"}[5m]))",
+              "legendFormat": "{{destination_service_name}}",
               "refId": "A"
             }
           ],
-          "title": "Request Rate by Version",
+          "title": "Request Rate by Stable / Canary Service",
           "type": "timeseries"
         }
       ],

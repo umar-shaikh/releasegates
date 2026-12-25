@@ -140,7 +140,7 @@
 
   <rect x="900" y="510" width="445" height="62" rx="10" fill="#ffffff" stroke="#34d399"/>
   <text x="914" y="533" class="box-title">Resilience + observability hooks</text>
-  <text x="914" y="551" class="body">PDB minAvailable=1 · soft topology spread · ServiceMonitor per service</text>
+  <text x="914" y="551" class="body">PDB minAvailable=1 · soft topology spread · Istio destination telemetry</text>
   <text x="914" y="566" class="small">read-only rootfs · numeric non-root UID 10001</text>
 
   <rect x="900" y="588" width="445" height="58" rx="10" fill="#d1fae5" stroke="#6ee7b7"/>

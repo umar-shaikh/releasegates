@@ -26,7 +26,7 @@ It runs a small `orders` -> `catalog` FastAPI application through an Istio servi
 | Istio | Sidecar mesh, ingress gateway, mTLS, VirtualService canary routing |
 | Argo Rollouts | Canary steps, Prometheus AnalysisTemplates, automatic abort |
 | Argo CD | GitOps sync of `gitops/catalog` and `gitops/orders` |
-| kube-prometheus-stack | Prometheus, Grafana, ServiceMonitors, alerting rules |
+| kube-prometheus-stack | Prometheus, Grafana, Istio-backed SLO dashboard, alerting rules |
 | Kiali | Service graph and Istio configuration visibility |
 | Terraform | AKS Free tier, two small nodes in `eastus`, deterministic resource groups |
 | Kind | Optional local lab only; Azure is the validation path |
@@ -182,8 +182,8 @@ No `MC_*` AKS-managed resource group should remain.
 
 ```text
 app/                     FastAPI services, tests, Dockerfiles
-gitops/catalog/          Rollout, Services, VirtualService, PDB, ServiceMonitor
-gitops/orders/           Rollout, Services, VirtualService, PDB, ServiceMonitor
+gitops/catalog/          Rollout, Services, VirtualService, PDB
+gitops/orders/           Rollout, Services, VirtualService, PDB
 gitops/platform/         Namespace, Istio Gateway, mTLS, AnalysisTemplate, loadgen
 gitops/argocd/           Argo CD Applications
 gitops/observability/    Grafana dashboard ConfigMap
