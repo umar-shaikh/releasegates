@@ -30,7 +30,7 @@ spec:
       containers:
       - name: orders
         image: ghcr.io/umar-shaikh/releasegates-orders:v1
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: Always
         ports:
         - name: http
           containerPort: 8080
