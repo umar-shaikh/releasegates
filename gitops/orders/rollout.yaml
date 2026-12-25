@@ -29,7 +29,7 @@ spec:
             app: orders
       containers:
       - name: orders
-        image: ghcr.io/umar-shaikh/releasegates-orders:v2
+        image: ghcr.io/umar-shaikh/releasegates-orders:v1
         imagePullPolicy: Always
         ports:
         - name: http
