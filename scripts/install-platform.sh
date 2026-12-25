@@ -40,7 +40,15 @@ helm_retry helm upgrade --install istio-ingressgateway istio/gateway \
   --wait --timeout 5m
 
 log "Installing Prometheus and Grafana"
-helm_retry helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+KUBE_PROMETHEUS_VERSION="${KUBE_PROMETHEUS_CHART_VERSION:-96.10.0}"
+KUBE_PROMETHEUS_CHART="/tmp/releasegates-kube-prometheus-stack-${KUBE_PROMETHEUS_VERSION}.tgz"
+if [[ ! -s "$KUBE_PROMETHEUS_CHART" ]]; then
+  curl -fL --retry 5 --retry-delay 5 --connect-timeout 20 --max-time 300 \
+    -o "$KUBE_PROMETHEUS_CHART" \
+    "https://github.com/prometheus-community/helm-charts/releases/download/kube-prometheus-stack-${KUBE_PROMETHEUS_VERSION}/kube-prometheus-stack-${KUBE_PROMETHEUS_VERSION}.tgz" \
+    || { rm -f "$KUBE_PROMETHEUS_CHART"; KUBE_PROMETHEUS_CHART="prometheus-community/kube-prometheus-stack"; }
+fi
+helm_retry helm upgrade --install kube-prometheus-stack "$KUBE_PROMETHEUS_CHART" \
   -n observability --create-namespace \
   -f "$ROOT_DIR/gitops/values/kube-prometheus-stack.yaml" \
   --wait --timeout 10m
