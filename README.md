@@ -1,8 +1,19 @@
 # ReleaseGates
 
-ReleaseGates is an ephemeral Azure progressive-delivery lab built to demonstrate practical Kubernetes and Azure DevOps skills without leaving expensive cloud resources running.
+ReleaseGates is an end-to-end Kubernetes progressive-delivery project on Azure AKS. It packages a small two-service FastAPI application, a complete GitOps and service-mesh platform, automated canary analysis, observability dashboards, and a self-cleaning Terraform workflow into one reproducible demo. The goal is to show how a release moves safely from a Git commit to production traffic, and how a bad release is detected and stopped automatically without leaving expensive cloud resources running.
 
-It runs a small `orders` -> `catalog` FastAPI application through an Istio service mesh, deploys it with Argo CD, releases it with Argo Rollouts canaries, observes it with Prometheus/Grafana/Kiali, and packages a reproducible ephemeral Azure AKS session that cleans itself up.
+The application is deliberately simple so the delivery controls stay visible: `orders` serves order responses and calls `catalog`, while `catalog` returns catalog items. Both run as Argo Rollouts with two replicas, non-root read-only containers, PodDisruptionBudgets, topology spread constraints, and Istio sidecars enforcing strict mTLS. A load generator sends steady traffic through the Istio ingress gateway, and Istio VirtualServices split traffic between stable and canary versions.
+
+In one Azure session, ReleaseGates does the following:
+
+1. Terraform creates a minimal two-node AKS cluster in `eastus`, sized for a short demo and guarded so real Azure resources cannot be created accidentally.
+2. The platform installer adds Istio, Argo CD, Argo Rollouts, Prometheus, Grafana, Kiali, and the ReleaseGates manifests, including the SLO `AnalysisTemplate` and Grafana dashboard.
+3. Argo CD syncs the `catalog` and `orders` applications from Git and self-heals drift, while Istio and Kiali expose mesh traffic and configuration.
+4. A normal rollout shifts traffic through canary weights `20% -> 50% -> 100%` with pauses between steps. Prometheus evaluates 5xx error ratio, non-zero traffic, and p95 latency through an Argo Rollouts analysis.
+5. A bad release of `orders:v2` intentionally returns HTTP 503s; the canary analysis fails, Argo Rollouts aborts the rollout, and stable `orders:v1` keeps serving traffic. The runbook then captures an incident summary and restores the healthy release.
+6. The runbook demonstrates node-drain resilience with PDBs and topology-aware scheduling, then destroys the cluster and verifies that both Azure resource groups and Terraform state are clean.
+
+The result is a portfolio-ready reference project for platform engineering, DevOps, and SRE workflows: GitOps delivery, progressive rollout safety, mesh security, SLO-driven automation, infrastructure as code, and disciplined ephemeral cloud cleanup in one place. Live Azure screenshots and an architecture diagram are included below.
 
 ## What it demonstrates
 
