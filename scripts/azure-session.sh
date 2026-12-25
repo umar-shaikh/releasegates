@@ -74,8 +74,8 @@ fi
 
 require az terraform kubectl helm git docker
 
-if [[ "${AZURE_NON_INTERACTIVE:-}" != "1" ]]; then
-  [[ -t 0 ]] || die "interactive terminal required unless AZURE_NON_INTERACTIVE=1 is set"
+if [[ "${AZURE_NON_INTERACTIVE:-}" != "1" && -z "${AZURE_HOLD_SECONDS:-}" ]]; then
+  [[ -t 0 ]] || die "interactive terminal required unless AZURE_NON_INTERACTIVE=1 or AZURE_HOLD_SECONDS is set"
 fi
 
 az account show --query '{name:name, id:id}' -o table >/dev/null
@@ -130,6 +130,9 @@ log "Azure ReleaseGates session is ready"
 if [[ "${AZURE_NON_INTERACTIVE:-}" == "1" ]]; then
   log "Running automated Azure validation"
   "$ROOT_DIR/scripts/azure-validate.sh"
+elif [[ -n "${AZURE_HOLD_SECONDS:-}" ]]; then
+  log "Holding Azure session for ${AZURE_HOLD_SECONDS}s (Ctrl-C triggers cleanup)"
+  sleep "$AZURE_HOLD_SECONDS"
 else
   printf '\nPress Enter to destroy the ephemeral Azure session, or Ctrl-C to trigger cleanup.\n'
   read -r _ || true

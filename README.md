@@ -17,6 +17,8 @@ It runs a small `orders` -> `catalog` FastAPI application through an Istio servi
 
 ## Architecture
 
+![ReleaseGates architecture](docs/images/architecture.png)
+
 | Component | Role |
 | --- | --- |
 | `catalog` | FastAPI service returning catalog items; exposes `/metrics` |

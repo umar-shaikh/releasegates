@@ -1,5 +1,7 @@
 # Architecture
 
+![ReleaseGates architecture](images/architecture.png)
+
 ## Goals
 
 ReleaseGates is designed as a focused portfolio lab:

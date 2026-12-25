@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000" role="img" aria-labelledby="title desc">
+  <title id="title">ReleaseGates architecture</title>
+  <desc id="desc">Ephemeral Azure AKS architecture with GitHub CI, GHCR, Argo CD, Argo Rollouts, Istio, Prometheus, Grafana, Kiali, and self-cleaning Terraform.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/>
+    </marker>
+    <style>
+      .title { font: 700 30px Inter, Segoe UI, Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 15px Inter, Segoe UI, Arial, sans-serif; fill: #475569; }
+      .group-title { font: 700 18px Inter, Segoe UI, Arial, sans-serif; fill: #0f172a; }
+      .node-title { font: 700 15px Inter, Segoe UI, Arial, sans-serif; fill: #1e293b; }
+      .box-title { font: 700 14px Inter, Segoe UI, Arial, sans-serif; fill: #0f172a; }
+      .body { font: 400 12px Inter, Segoe UI, Arial, sans-serif; fill: #334155; }
+      .small { font: 400 11px Inter, Segoe UI, Arial, sans-serif; fill: #475569; }
+      .label { font: 600 11px Inter, Segoe UI, Arial, sans-serif; fill: #334155; }
+      .white-title { font: 700 13px Inter, Segoe UI, Arial, sans-serif; fill: #ffffff; }
+      .white-body { font: 400 11px Inter, Segoe UI, Arial, sans-serif; fill: #e2e8f0; }
+    </style>
+  </defs>
+
+  <rect width="1500" height="1000" fill="#f8fafc"/>
+  <text x="40" y="52" class="title">ReleaseGates — ephemeral progressive delivery on Azure AKS</text>
+  <text x="40" y="80" class="subtitle">GitOps · Istio canary traffic splitting · Prometheus SLO analysis · automatic abort and rollback · self-cleaning Terraform</text>
+
+  <!-- GitHub / CI column -->
+  <rect x="30" y="120" width="300" height="800" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="55" y="158" class="group-title">GitHub / CI</text>
+
+  <rect x="55" y="180" width="250" height="112" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="70" y="205" class="box-title">FastAPI services</text>
+  <text x="70" y="225" class="body">orders → catalog</text>
+  <text x="70" y="243" class="body">/healthz · /readyz · /metrics</text>
+  <text x="70" y="261" class="body">pytest + ruff</text>
+
+  <rect x="55" y="312" width="250" height="122" rx="12" fill="#eff6ff" stroke="#60a5fa"/>
+  <text x="70" y="337" class="box-title">GitOps manifests</text>
+  <text x="70" y="357" class="body">Rollouts · Services · VirtualServices</text>
+  <text x="70" y="375" class="body">AnalysisTemplate · PDBs</text>
+  <text x="70" y="393" class="body">Grafana dashboard</text>
+  <text x="70" y="411" class="small">gitops/catalog · gitops/orders</text>
+
+  <rect x="55" y="454" width="250" height="116" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="70" y="479" class="box-title">GitHub Actions</text>
+  <text x="70" y="499" class="body">lint + test both services</text>
+  <text x="70" y="517" class="body">build v1 / v2 images</text>
+  <text x="70" y="535" class="body">push to GHCR</text>
+  <text x="70" y="553" class="small">main branch · package visibility</text>
+
+  <rect x="55" y="590" width="250" height="104" rx="12" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="70" y="615" class="box-title">GHCR (public)</text>
+  <text x="70" y="635" class="body">releasegates-orders:{v1,v2}</text>
+  <text x="70" y="653" class="body">releasegates-catalog:{v1,v2}</text>
+  <text x="70" y="671" class="small">v2 injects 100% 503s for the demo</text>
+
+  <rect x="55" y="720" width="250" height="160" rx="12" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="70" y="745" class="box-title">Safety rails</text>
+  <text x="70" y="765" class="body">local Terraform state (ignored)</text>
+  <text x="70" y="783" class="body">ALLOW_AZURE=1 guard</text>
+  <text x="70" y="801" class="body">deterministic resource groups</text>
+  <text x="70" y="819" class="body">cleanup trap on EXIT / INT / TERM</text>
+  <text x="70" y="837" class="body">no ACR · no public ingress · no LB</text>
+  <text x="70" y="859" class="small">Target session: ~20–35 minutes</text>
+
+  <!-- Azure subscription -->
+  <rect x="370" y="120" width="1100" height="800" rx="18" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.8"/>
+  <text x="395" y="158" class="group-title">Azure subscription · eastus · Terraform</text>
+  <text x="1180" y="158" class="small">ephemeral</text>
+
+  <!-- AKS frame -->
+  <rect x="400" y="190" width="1040" height="505" rx="16" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="425" y="222" class="node-title">AKS Free tier · 2 × Standard_D2as_v4 · 64 GB OS disks · no autoscaling</text>
+  <text x="1200" y="222" class="small">cluster: aks-releasegates-demo</text>
+
+  <!-- Node 1: platform -->
+  <rect x="430" y="245" width="400" height="420" rx="14" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="450" y="276" class="node-title">Node 1 · platform</text>
+  <text x="650" y="276" class="small">label: releasegates.io/platform=true</text>
+
+  <rect x="450" y="296" width="360" height="72" rx="10" fill="#1e3a8a" stroke="#1e40af"/>
+  <text x="466" y="320" class="white-title">Istio control plane + ingress gateway</text>
+  <text x="466" y="338" class="white-body">istiod · ClusterIP gateway · mTLS STRICT · CRDs v1</text>
+  <text x="466" y="354" class="white-body">Host-based gateway: orders/catalog.releasegates.local</text>
+
+  <rect x="450" y="384" width="174" height="70" rx="10" fill="#ffffff" stroke="#818cf8"/>
+  <text x="464" y="408" class="box-title">Argo CD</text>
+  <text x="464" y="426" class="body">sync · self-heal</text>
+  <text x="464" y="442" class="small">catalog + orders apps</text>
+
+  <rect x="636" y="384" width="174" height="70" rx="10" fill="#ffffff" stroke="#818cf8"/>
+  <text x="650" y="408" class="box-title">Argo Rollouts</text>
+  <text x="650" y="426" class="body">canary controller</text>
+  <text x="650" y="442" class="small">dashboard :3100</text>
+
+  <rect x="450" y="470" width="174" height="70" rx="10" fill="#ffffff" stroke="#818cf8"/>
+  <text x="464" y="494" class="box-title">Prometheus</text>
+  <text x="464" y="512" class="body">metrics + SLO queries</text>
+  <text x="464" y="528" class="small">retention 2h</text>
+
+  <rect x="636" y="470" width="174" height="70" rx="10" fill="#ffffff" stroke="#818cf8"/>
+  <text x="650" y="494" class="box-title">Grafana</text>
+  <text x="650" y="512" class="body">ReleaseGates SLO</text>
+  <text x="650" y="528" class="small">dashboard uid: releasegates-slo</text>
+
+  <rect x="450" y="556" width="360" height="70" rx="10" fill="#ffffff" stroke="#818cf8"/>
+  <text x="464" y="580" class="box-title">Kiali</text>
+  <text x="464" y="598" class="body">service graph · Istio config visibility</text>
+  <text x="464" y="614" class="small">anonymous auth · reads Prometheus + Grafana</text>
+
+  <!-- Node 2: application -->
+  <rect x="875" y="245" width="535" height="420" rx="14" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="895" y="276" class="node-title">Node 2 · application pods</text>
+  <text x="1160" y="276" class="small">namespace: releasegates</text>
+
+  <rect x="900" y="296" width="140" height="58" rx="10" fill="#ffffff" stroke="#34d399"/>
+  <text x="914" y="319" class="box-title">loadgen</text>
+  <text x="914" y="337" class="body">curl loop · 20 req/s</text>
+
+  <rect x="1090" y="296" width="290" height="58" rx="10" fill="#ffffff" stroke="#34d399"/>
+  <text x="1104" y="319" class="box-title">Istio VirtualService routing</text>
+  <text x="1104" y="337" class="body">weights: stable 80/50/0 · canary 20/50/100</text>
+
+  <rect x="900" y="392" width="205" height="86" rx="10" fill="#ffffff" stroke="#34d399"/>
+  <text x="914" y="416" class="box-title">orders stable + canary</text>
+  <text x="914" y="434" class="body">2 replicas per version</text>
+  <text x="914" y="452" class="body">calls catalog over mesh</text>
+  <text x="914" y="468" class="small">istio-proxy sidecar · mTLS</text>
+
+  <rect x="1140" y="392" width="205" height="86" rx="10" fill="#ffffff" stroke="#34d399"/>
+  <text x="1154" y="416" class="box-title">catalog stable + canary</text>
+  <text x="1154" y="434" class="body">2 replicas per version</text>
+  <text x="1154" y="452" class="body">returns items + metrics</text>
+  <text x="1154" y="468" class="small">istio-proxy sidecar · mTLS</text>
+
+  <rect x="900" y="510" width="445" height="62" rx="10" fill="#ffffff" stroke="#34d399"/>
+  <text x="914" y="533" class="box-title">Resilience + observability hooks</text>
+  <text x="914" y="551" class="body">PDB minAvailable=1 · soft topology spread · ServiceMonitor per service</text>
+  <text x="914" y="566" class="small">read-only rootfs · numeric non-root UID 10001</text>
+
+  <rect x="900" y="588" width="445" height="58" rx="10" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text x="914" y="611" class="box-title">Canary sequence</text>
+  <text x="914" y="629" class="body">20% → pause 45s → 50% → pause 45s → 100% ; analysis from step 1</text>
+
+  <!-- Arrows: runtime traffic -->
+  <path d="M 900 325 L 810 332" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="842" y="320" class="label" text-anchor="middle">HTTP</text>
+
+  <path d="M 810 350 C 900 372, 1000 370, 1090 330" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="945" y="374" class="label" text-anchor="middle">routed traffic</text>
+
+  <path d="M 1090 345 C 1040 380, 1005 392, 1002 392" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <path d="M 1235 354 L 1235 392" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <path d="M 1105 435 L 1140 435" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="1122" y="427" class="label" text-anchor="middle">HTTP/mTLS</text>
+
+  <!-- Arrows: GitOps and images -->
+  <path d="M 305 360 C 350 360, 350 405, 450 405" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-blue)"/>
+  <text x="370" y="386" class="label" text-anchor="middle">sync / self-heal</text>
+
+  <path d="M 305 648 L 372 648 L 372 684 L 850 684 L 850 640 L 900 640" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-blue)"/>
+  <text x="610" y="676" class="label" text-anchor="middle">image pull: GHCR public v1 / v2</text>
+
+  <path d="M 180 590 L 180 570" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 180 454 L 180 434" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 180 312 L 180 292" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Arrows: analysis -->
+  <path d="M 700 470 L 700 454" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="710" y="466" class="label">SLO query</text>
+
+  <!-- Bottom Azure boxes -->
+  <rect x="410" y="730" width="250" height="130" rx="12" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="426" y="756" class="box-title">Terraform</text>
+  <text x="426" y="776" class="body">resource group + AKS</text>
+  <text x="426" y="794" class="body">2 nodes · 4 vCPU · 16 GiB RAM</text>
+  <text x="426" y="812" class="body">local state · deterministic RGs</text>
+  <text x="426" y="830" class="small">rg-releasegates-demo</text>
+  <text x="426" y="846" class="small">rg-releasegates-demo-nodes</text>
+
+  <rect x="690" y="730" width="330" height="130" rx="12" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="706" y="756" class="box-title">Self-cleaning cleanup</text>
+  <text x="706" y="776" class="body">EXIT / INT / TERM trap → terraform destroy</text>
+  <text x="706" y="794" class="body">delete deterministic RGs + wait</text>
+  <text x="706" y="812" class="body">verify-cleanup.sh checks no MC_* left</text>
+  <text x="706" y="830" class="small">ALLOW_AZURE=1 opt-in required</text>
+  <text x="706" y="846" class="small">Azure groups verified absent after run</text>
+
+  <rect x="1050" y="730" width="390" height="130" rx="12" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="1066" y="756" class="box-title">Control loop proof</text>
+  <text x="1066" y="776" class="body">Argo CD syncs GitOps commits to Rollouts</text>
+  <text x="1066" y="794" class="body">AnalysisTemplate aborts on 5xx ratio &gt; 5% or p95 &gt; 500 ms</text>
+  <text x="1066" y="812" class="body">bad v2 canary rolls back to stable v1</text>
+  <text x="1066" y="830" class="body">node drain keeps PDB + reschedules pods</text>
+  <text x="1066" y="846" class="small">Kiali + Grafana provide mesh and SLO visibility</text>
+
+  <path d="M 535 730 L 535 700" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="545" y="718" class="label">apply</text>
+
+  <path d="M 855 730 L 855 700" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <text x="865" y="718" class="label">destroy on exit</text>
+
+  <!-- Footer note -->
+  <text x="40" y="965" class="small">Traffic path: loadgen → Istio ingressgateway → VirtualService → stable/canary Services → orders → catalog (mTLS).</text>
+  <text x="40" y="983" class="small">Demo failure mode: orders:v2 returns 503s; Prometheus analysis fails; Argo Rollouts aborts the canary and keeps v1 serving production traffic.</text>
+</svg>
