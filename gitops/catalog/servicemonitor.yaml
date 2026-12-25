@@ -5,6 +5,7 @@ metadata:
   namespace: releasegates
   labels:
     app: catalog
+    release: kube-prometheus-stack
 spec:
   selector:
     matchLabels:

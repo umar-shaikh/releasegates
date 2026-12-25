@@ -57,4 +57,9 @@ if [[ "$mode" != "--no-push" ]]; then
   [[ -n "$branch" ]] || die "detached HEAD; cannot push"
   git -C "$ROOT_DIR" push origin "$branch"
   log "Pushed $service image change to origin/$branch"
+
+  if command -v kubectl >/dev/null 2>&1 && kubectl get namespace argocd >/dev/null 2>&1; then
+    kubectl -n argocd annotate application "$service" argocd.argoproj.io/refresh=hard --overwrite >/dev/null 2>&1 || true
+    log "Requested hard refresh of Argo CD application $service"
+  fi
 fi

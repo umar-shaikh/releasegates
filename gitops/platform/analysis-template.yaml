@@ -25,6 +25,17 @@ spec:
             sum(rate(http_requests_total{service="{{args.service}}"}[1m])) or vector(0),
             0.001
           )
+  - name: traffic
+    interval: 10s
+    count: 3
+    successCondition: result[0] > 0
+    failureCondition: result[0] <= 0
+    failureLimit: 1
+    provider:
+      prometheus:
+        address: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+        query: |
+          sum(rate(http_requests_total{service="{{args.service}}"}[1m])) or vector(0)
   - name: p95-latency
     interval: 10s
     count: 3
