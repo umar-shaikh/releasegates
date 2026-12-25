@@ -14,7 +14,7 @@ require kubectl
 "$ROOT_DIR/scripts/set-image.sh" "$service" v2
 
 log "Waiting for Argo CD and Argo Rollouts to detect the bad $service canary"
-deadline=$((SECONDS + 240))
+deadline=$((SECONDS + 360))
 last_phase=""
 while (( SECONDS < deadline )); do
   read -r generation observed phase abort <<< "$(kubectl -n "$RELEASE_NAMESPACE" get rollout "$service" \

@@ -1,7 +1,7 @@
 variable "location" {
   description = "Azure region for the ephemeral ReleaseGates cluster."
   type        = string
-  default     = "centralindia"
+  default     = "eastus"
 }
 
 variable "resource_group_name" {
@@ -48,7 +48,7 @@ variable "node_count" {
 variable "node_vm_size" {
   description = "Small AKS node VM size. Confirm availability and pricing in the target region."
   type        = string
-  default     = "Standard_D2as_v5"
+  default     = "Standard_D2as_v4"
 }
 
 variable "os_disk_size_gb" {

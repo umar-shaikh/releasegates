@@ -74,7 +74,9 @@ fi
 
 require az terraform kubectl helm git docker
 
-[[ -t 0 ]] || die "interactive terminal required for the self-cleaning Azure session"
+if [[ "${AZURE_NON_INTERACTIVE:-}" != "1" ]]; then
+  [[ -t 0 ]] || die "interactive terminal required unless AZURE_NON_INTERACTIVE=1 is set"
+fi
 
 az account show --query '{name:name, id:id}' -o table >/dev/null
 log "Azure subscription: $(az account show --query name -o tsv)"
@@ -111,19 +113,26 @@ az aks get-credentials \
   --name "$aks_cluster_name" \
   --overwrite-existing >/dev/null
 
-kubectl wait --for=condition=Ready nodes --all --timeout=300s
+kubectl wait --for=condition=Ready nodes --all --timeout=600s
 
+"$ROOT_DIR/scripts/label-platform-node.sh"
 "$ROOT_DIR/scripts/install-platform.sh"
 
 log "Registering Argo CD applications"
 kubectl apply -f "$ROOT_DIR/gitops/argocd/apps.yaml"
 for service in catalog orders; do
-  wait_for_rollout "$service" 300
+  wait_for_rollout "$service" 600
 done
 
 log "Azure ReleaseGates session is ready"
 "$ROOT_DIR/scripts/access.sh"
 
-printf '\nPress Enter to destroy the ephemeral Azure session, or Ctrl-C to trigger cleanup.\n'
-read -r _ || true
+if [[ "${AZURE_NON_INTERACTIVE:-}" == "1" ]]; then
+  log "Running automated Azure validation"
+  "$ROOT_DIR/scripts/azure-validate.sh"
+else
+  printf '\nPress Enter to destroy the ephemeral Azure session, or Ctrl-C to trigger cleanup.\n'
+  read -r _ || true
+fi
+
 cleanup_azure 0

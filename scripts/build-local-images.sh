@@ -10,13 +10,15 @@ for service in catalog orders; do
   v1="${IMAGE_PREFIX}/releasegates-${service}:v1"
   v2="${IMAGE_PREFIX}/releasegates-${service}:v2"
   log "Building $v1"
-  docker build \
+  DOCKER_BUILDKIT=1 docker build \
+    --network host \
     --build-arg DEFAULT_FAULT_RATE=0.0 \
     --build-arg SERVICE_VERSION=v1 \
     -t "$v1" \
     "$ROOT_DIR/app/$service"
   log "Building $v2"
-  docker build \
+  DOCKER_BUILDKIT=1 docker build \
+    --network host \
     --build-arg DEFAULT_FAULT_RATE=1.0 \
     --build-arg SERVICE_VERSION=v2 \
     -t "$v2" \

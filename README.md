@@ -1,6 +1,6 @@
 # ReleaseGates
 
-ReleaseGates is a local-first progressive-delivery lab built to demonstrate practical Kubernetes and Azure DevOps skills without leaving expensive cloud resources running.
+ReleaseGates is an ephemeral Azure progressive-delivery lab built to demonstrate practical Kubernetes and Azure DevOps skills without leaving expensive cloud resources running.
 
 It runs a small `orders` -> `catalog` FastAPI application through an Istio service mesh, deploys it with Argo CD, releases it with Argo Rollouts canaries, observes it with Prometheus/Grafana/Kiali, and packages a reproducible ephemeral Azure AKS session that cleans itself up.
 
@@ -26,8 +26,8 @@ It runs a small `orders` -> `catalog` FastAPI application through an Istio servi
 | Argo CD | GitOps sync of `gitops/catalog` and `gitops/orders` |
 | kube-prometheus-stack | Prometheus, Grafana, ServiceMonitors, alerting rules |
 | Kiali | Service graph and Istio configuration visibility |
-| Terraform | AKS Free tier, two `Standard_D2as_v5` nodes, deterministic resource groups |
-| Kind | Local three-node cluster for the required validation gate |
+| Terraform | AKS Free tier, two small nodes in `eastus`, deterministic resource groups |
+| Kind | Optional local lab only; Azure is the validation path |
 
 Traffic path:
 
@@ -49,7 +49,7 @@ The `catalog` and `orders` Rollouts each use:
 
 Images are tagged `v1` and `v2`. `v1` is healthy. `v2` is intentionally built with `DEFAULT_FAULT_RATE=1.0` so every canary release fails reliably for the rollback demo.
 
-## Local quick start
+## Optional local lab
 
 Prerequisites: `docker`, `kind`, `kubectl`, `helm`, `git`, and `python3`.
 
@@ -115,7 +115,7 @@ scripts/local-down.sh
 
 ## Azure ephemeral session
 
-The Azure path is intentionally gated. No Azure resource is created until the local validation gate has passed and you explicitly opt in.
+The Azure path is the supported validation path and is intentionally gated by `ALLOW_AZURE=1`.
 
 Prerequisites:
 
@@ -130,15 +130,22 @@ Start an interactive self-cleaning session:
 ALLOW_AZURE=1 scripts/azure-session.sh start
 ```
 
+Or run the fully automated Azure validation and teardown:
+
+```bash
+ALLOW_AZURE=1 AZURE_NON_INTERACTIVE=1 scripts/azure-session.sh start
+```
+
 The script:
 
 1. Verifies Azure login and refuses to touch existing ReleaseGates resource groups.
 2. Verifies Terraform state is empty and GHCR images are available.
 3. Provisions the ephemeral AKS cluster with Terraform local state.
-4. Fetches kubeconfig and installs the same platform stack as local.
+4. Fetches kubeconfig, labels a platform node, and installs the platform stack.
 5. Applies the Argo CD applications and waits for healthy Rollouts.
-6. Waits for Enter, or handles `Ctrl-C`, then destroys Terraform resources and deletes both deterministic resource groups.
-7. Runs `scripts/verify-cleanup.sh`.
+6. In non-interactive mode, runs `scripts/azure-validate.sh`: baseline smoke test, bad-release canary abort and rollback, and node drain/recovery.
+7. Destroys Terraform resources and deletes both deterministic resource groups.
+8. Runs `scripts/verify-cleanup.sh`.
 
 Manual cleanup verification:
 
@@ -157,7 +164,7 @@ No `MC_*` AKS-managed resource group should remain.
 
 - AKS is Free tier with exactly two small nodes and no ACR, no public ingress load balancer, and local Terraform state.
 - Target session duration is roughly 20 to 35 minutes, with a typical compute/network cost around ₹5 to ₹9 depending on region, registry pulls, and current Azure pricing.
-- The optional Azure budget alert is an alert, not a hard cap. Verify current pricing and quotas in `centralindia` before running.
+- The optional Azure budget alert is an alert, not a hard cap. The default region is `eastus` with `Standard_D2as_v4` nodes because the original `centralindia` `Standard_D2as_v5` family had a zero vCPU quota; verify current pricing and quotas before running.
 - The node resource group is deterministic so cleanup is easy to verify.
 - `AUTO_PUSH` behavior for image changes: `scripts/set-image.sh` commits and pushes to `origin` so Argo CD can sync. Use `--no-push` only when intentionally testing locally.
 

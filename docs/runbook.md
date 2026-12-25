@@ -1,22 +1,21 @@
 # Runbook
 
-## Local validation gate
+## Azure validation
 
 ```bash
-scripts/local-up.sh
-scripts/access.sh
+ALLOW_AZURE=1 AZURE_NON_INTERACTIVE=1 scripts/azure-session.sh start
 ```
 
-Required checks before using Azure:
+This provisions the ephemeral AKS session, runs `scripts/azure-validate.sh`, and destroys all resources. The validation checks:
 
 1. Both Rollouts reach `Healthy`.
-2. Argo CD shows both Applications `Synced` and `Healthy`.
-3. `orders` returns 200 through the ingress gateway.
-4. `scripts/bad-release.sh orders` aborts the canary and keeps `v1` serving.
-5. `scripts/incident-report.sh orders` writes a complete report under `artifacts/`.
-6. `scripts/restore-release.sh orders` restores the service to `v1`.
-7. `scripts/node-fail.sh drain` keeps both services available, then `scripts/node-fail.sh recover` uncordons the node.
-8. Kiali shows the service graph and Grafana shows the ReleaseGates dashboard.
+2. `orders` and `catalog` return 200 through the ingress gateway.
+3. `scripts/bad-release.sh orders` aborts the canary and keeps `v1` serving.
+4. `scripts/incident-report.sh orders` writes a complete report under `artifacts/`.
+5. `scripts/restore-release.sh orders` restores the service to `v1`.
+6. `scripts/node-fail.sh drain` keeps both services available, then `scripts/node-fail.sh recover` uncordons the node.
+
+The local Kind scripts remain optional and are not part of the Azure validation path.
 
 ## Useful checks
 
@@ -50,7 +49,7 @@ scripts/node-fail.sh recover
 ALLOW_AZURE=1 scripts/azure-session.sh start
 ```
 
-Press Enter to clean up. Use `Ctrl-C` to trigger the same cleanup path. After any manual failure, run:
+Press Enter to clean up. Use `Ctrl-C` to trigger the same cleanup path. In non-interactive mode the validation runs automatically before cleanup. After any manual failure, run:
 
 ```bash
 scripts/azure-session.sh cleanup

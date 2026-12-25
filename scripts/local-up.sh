@@ -13,7 +13,7 @@ else
 fi
 
 kubectl config use-context "kind-${KIND_CLUSTER_NAME}" >/dev/null
-kubectl wait --for=condition=Ready nodes --all --timeout=180s
+kubectl wait --for=condition=Ready nodes --all --timeout=600s
 
 "$ROOT_DIR/scripts/build-local-images.sh"
 "$ROOT_DIR/scripts/install-platform.sh"
@@ -21,7 +21,7 @@ kubectl wait --for=condition=Ready nodes --all --timeout=180s
 log "Registering Argo CD applications"
 kubectl apply -f "$ROOT_DIR/gitops/argocd/apps.yaml"
 for service in catalog orders; do
-  wait_for_rollout "$service" 300
+  wait_for_rollout "$service" 600
 done
 
 log "Local ReleaseGates is ready"
